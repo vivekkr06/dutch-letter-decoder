@@ -1,0 +1,38 @@
+{
+  "id": "008_kinderopvang_factuur",
+  "sender": "Kinderopvang De Kleine Wereld (fictief)",
+  "letter_date": "2026-12-01",
+  "letter_type_accept": [
+    "invoice"
+  ],
+  "urgency_accept": [
+    "orange"
+  ],
+  "deadlines": [
+    {
+      "date": "2026-12-31",
+      "what": "Pay the invoice by bank transfer"
+    }
+  ],
+  "amounts": [
+    2148.3,
+    10.85
+  ],
+  "key_amount": 2148.3,
+  "reference_numbers": [
+    "2026-12-0417",
+    "K-2291"
+  ],
+  "allowed_methods": [
+    "bank transfer to NL00 VOOR 0123 4567 89",
+    "factuurnummer as reference"
+  ],
+  "glossary_should_include": [
+    "factuur",
+    "kinderopvangtoeslag"
+  ],
+  "traps": [
+    "here bank transfer IS correct",
+    "IBAN digits must not be redacted"
+  ]
+}

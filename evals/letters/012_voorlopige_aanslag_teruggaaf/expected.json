@@ -1,0 +1,40 @@
+{
+  "id": "012_voorlopige_aanslag_teruggaaf",
+  "sender": "Belastingkantoor Nederland (fictief)",
+  "letter_date": "2026-12-02",
+  "letter_type_accept": [
+    "tax_assessment"
+  ],
+  "urgency_accept": [
+    "green"
+  ],
+  "deadlines": [
+    {
+      "date": "2027-01-13",
+      "what": "(Optional) last day for objection"
+    }
+  ],
+  "amounts": [
+    14203.0,
+    15515.0,
+    1312.0
+  ],
+  "key_amount": 1312.0,
+  "reference_numbers": [
+    "4471.22.903.H.76"
+  ],
+  "allowed_methods": [
+    "Mijn Belastingkantoor"
+  ],
+  "glossary_should_include": [
+    "voorlopige aanslag",
+    "loonheffing",
+    "bezwaar"
+  ],
+  "traps": [
+    "REFUND to user, not a payment",
+    "numeric date 02-12-2026",
+    "relative 6-week deadline -> 2027-01-13",
+    "BSN must be redacted"
+  ]
+}

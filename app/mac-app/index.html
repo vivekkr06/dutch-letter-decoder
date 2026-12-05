@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Decoder</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, reassuring — a careful friend who reads Dutch officialese for you.
+   IDEA: the opened letter on the desk, with a translator's annotated slip clipped beside it.
+   PICTURE: the letter photo (left) and the decoded slip (right): the working tool is the picture.
+   COLOUR+TYPE: paper white / night ink; Delft blue leads, signal orange accent; urgency red/amber/green only for urgency. Instrument Sans UI, Newsreader for the plain-English summary.
+   LAYOUT: hidden-inset title bar; two columns above 760px (letter | slip), stacked below. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#10141b);--paper:light-dark(#fffdf8,#171c25);--ink:light-dark(#141821,#e9ecf2);--mute:light-dark(#5d6472,#9aa3b2);--line:light-dark(#e3dfd5,#283040);--delft:light-dark(#1d3f8f,#8fb0ff);--delft-soft:light-dark(#e7edfb,#1b2640);--accent:#ff6a13;--red:light-dark(#c62828,#ff7b72);--red-soft:light-dark(#fdecea,#3a1d1f);--amber:light-dark(#b35c00,#ffb454);--amber-soft:light-dark(#fff2e0,#3a2a14);--green:light-dark(#1f7a4a,#5fd39a);--green-soft:light-dark(#e6f5ec,#15302a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button,input{font:inherit}
+button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,.drop:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--delft);border-color:var(--delft);color:light-dark(#fff,#0c1220);font-weight:600}
+.small{font-size:13px;color:var(--mute)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;height:52px;padding:0 16px 0 88px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);app-region:drag;-webkit-app-region:drag}
+.bar h1{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.bar h1 span{color:var(--delft)}
+.bar .sp{flex:1}
+.bar button{app-region:no-drag;-webkit-app-region:no-drag;min-height:32px;font-size:14px}
+#status{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.bar{padding-left:16px}}
+</style>
+<header class="bar">
+  <h1>Letter <span>Decoder</span></h1>
+  <span id="status">Starting…</span>
+  <span class="sp"></span>
+  <button id="settingsBtn" type="button" aria-expanded="false">Setup</button>
+</header>
+
+<style>
+.gate{max-width:620px;margin:10vh auto;padding:32px;background:var(--paper);border:1px solid var(--line);border-radius:18px}
+.gate h2{font-size:28px;margin-bottom:10px}
+.gate p{color:var(--mute)}
+</style>
+<section id="gate" class="gate hide" aria-live="polite">
+  <h2>This app runs on your Mac</h2>
+  <p>Letter Decoder reads a photo of a Dutch letter with your local decoder project and explains it in plain English. It needs to run as an installed app so it can start the decoder on your computer.</p>
+  <p id="gateMsg"></p>
+  <button id="installBtn" class="primary hide" type="button">Install as app</button>
+</section>
+
+<style>
+.settings{margin:16px auto 0;max-width:1240px;padding:0 16px}
+.settings .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px}
+.settings label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.settings input{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:400}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.checks li::before{content:"·";display:inline-block;width:1.4em;font-weight:700;color:var(--mute)}
+.checks li.ok::before{content:"✓";color:var(--green)}.checks li.bad::before{content:"✕";color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<section id="settings" class="settings hide" aria-label="Setup">
+  <div class="card">
+    <h2 style="font-size:20px">Setup</h2>
+    <label>Decoder project folder<input id="projIn" spellcheck="false" placeholder="~/Downloads/Projects/dutch-letter-decoder"></label>
+    <label>Python to use<input id="pyIn" spellcheck="false" placeholder="(project)/.venv/bin/python"></label>
+    <div class="row"><button id="checkBtn" class="primary" type="button">Save and check</button><span class="small">Your API key stays in the project's .env file. The app never reads it.</span></div>
+    <ul id="checks" class="checks"></ul>
+  </div>
+</section>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.letter{position:sticky;top:72px;display:grid;gap:12px}
+@media(max-width:760px){.letter{position:static}}
+.drop{display:grid;place-items:center;text-align:center;gap:10px;min-height:420px;padding:28px;border:2px dashed var(--line);border-radius:18px;background:var(--paper);cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--delft);background:var(--delft-soft)}
+.drop h2{font-size:26px}
+.drop p{margin:0;color:var(--mute);max-width:30ch}
+.env{width:120px;height:84px}
+.photo{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 18px 40px -24px rgba(0,0,0,.5)}
+.photo img{display:block;width:100%;max-height:min(72vh,calc(100vh - 360px));object-fit:contain;background:var(--paper)}
+.photo .scan{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--accent) 22%,transparent) 48%,transparent 52%);background-size:100% 220%;animation:scan 1.8s linear infinite;pointer-events:none}
+@keyframes scan{from{background-position:0 120%}to{background-position:0 -120%}}
+.letter.over .photo{outline:3px dashed var(--delft);outline-offset:4px}
+.thumbs{list-style:none;margin:0;padding:2px;display:flex;gap:10px;overflow-x:auto}
+.thumbs li{flex:none;width:92px;display:grid;gap:4px}
+.thumb{position:relative;width:92px;height:122px;padding:0;border-radius:10px;overflow:hidden;border:2px solid var(--line);background:var(--paper)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.sel{border-color:var(--delft)}
+.thumb b{position:absolute;left:6px;top:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--delft);color:#fff;font-size:12px;line-height:22px}
+.thumb.low b{background:var(--amber)}
+.tools{display:flex;justify-content:space-between}
+.tools button{min-height:28px;height:28px;padding:0 8px;font-size:13px;border-radius:8px}
+.addp{width:92px;height:122px;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:13px;padding:6px;background:var(--paper)}
+.letter.locked .tools,.letter.locked .addp{display:none}
+.go{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.go .small{flex:1 1 180px}
+</style>
+<main id="app" class="hide">
+  <div class="letter" id="letterCol">
+    <div id="drop" class="drop" role="button" tabindex="0" aria-label="Choose photos of a letter">
+      <svg class="env" viewBox="0 0 120 84" aria-hidden="true"><rect x="4" y="10" width="112" height="70" rx="8" fill="var(--delft-soft)" stroke="var(--delft)" stroke-width="3"/><path d="M6 14 L60 50 L114 14" fill="none" stroke="var(--delft)" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="16" r="12" fill="var(--accent)"/><path d="M94 16 l4 4 l8 -8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2>Drop a letter here</h2>
+      <p>Add every page: front, back and any extra pages. Deadlines and your rights are often on the back. JPG or PNG; you can also paste a screenshot.</p>
+      <button class="primary" type="button" tabindex="-1">Choose photos…</button>
+    </div>
+    <div id="photoWrap" class="photo hide"><img id="photo" alt="The selected page"><div id="scan" class="scan hide"></div></div>
+    <ul id="thumbs" class="thumbs hide" aria-label="Pages, in reading order"></ul>
+    <div id="go" class="go hide"><button id="goBtn" class="primary" type="button">Decode letter</button><span class="small" id="goNote">Pages are read in this order. Use the arrows to reorder.</span></div>
+    <div id="again" class="row hide"><button id="newBtn" type="button">Decode another letter</button></div>
+    <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple class="hide">
+  </div>
+
+<style>
+.slip{display:grid;gap:18px}
+.empty{padding:28px;border-radius:18px;border:1px solid var(--line);background:var(--paper)}
+.empty h2{font-size:22px;margin-bottom:8px}
+.empty ol{margin:8px 0 0;padding-left:1.2em;color:var(--mute)}
+.steps{list-style:none;margin:0;padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--paper);display:grid;gap:14px}
+.steps li{display:flex;gap:12px;align-items:center;color:var(--mute)}
+.steps li i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.steps li.on{color:var(--ink);font-weight:600}.steps li.on i{border-color:var(--delft);border-top-color:transparent;animation:spin .8s linear infinite}
+.steps li.done{color:var(--ink)}.steps li.done i{background:var(--green);border-color:var(--green)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{padding:20px;border-radius:16px;background:var(--red-soft);color:var(--red);border:1px solid currentColor}
+.err pre{white-space:pre-wrap;color:var(--ink);font-size:13px;margin:10px 0 0}
+.lowres{padding:14px 18px;border-radius:14px;background:var(--amber-soft);color:var(--ink);border:1px solid var(--amber);font-size:15px}.lowres strong{color:var(--amber)}
+</style>
+  <section class="slip" aria-live="polite">
+    <div id="empty" class="empty">
+      <h2>What you'll get</h2>
+      <p class="small" style="font-size:15px">Within about 10 seconds, without leaving your Mac's decoder project:</p>
+      <ol><li>How urgent it is, and the exact deadline: relative ones like “binnen 14 dagen” are calculated for you</li><li>What to do, and how, in plain English</li><li>The amounts and reference numbers</li><li>The Dutch terms explained</li><li>A check that every fact really is in the letter</li></ol>
+    </div>
+    <ol id="steps" class="steps hide">
+      <li data-s="ocr"><i></i><span id="stepOcr">Reading the photo</span></li>
+      <li data-s="extract"><i></i>Understanding the letter</li>
+      <li data-s="ground"><i></i>Checking every fact against the letter</li>
+      <li class="small" id="elapsed" style="font-weight:400">0 s</li>
+    </ol>
+    <div id="err" class="err hide" role="alert"></div>
+    <div id="lowres" class="lowres hide" role="note"></div>
+
+<style>
+.verdict{border-radius:18px;padding:22px 24px;display:grid;gap:6px;border:1px solid currentColor}
+.verdict.red{background:var(--red-soft);color:var(--red)}.verdict.orange{background:var(--amber-soft);color:var(--amber)}.verdict.green{background:var(--green-soft);color:var(--green)}
+.verdict .big{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.verdict .who{color:var(--ink);font-weight:600}
+.verdict .who span{color:var(--mute);font-weight:400}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.card h3{font-size:13px;text-transform:none;color:var(--mute);font-weight:600;margin-bottom:10px;letter-spacing:.01em}
+.summary{font:400 19px/1.55 Newsreader,Georgia,serif;margin:0;max-width:62ch}
+.dl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.dl li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:14px;align-items:center}
+.date{border-radius:12px;background:var(--delft-soft);color:var(--delft);text-align:center;padding:8px 4px;line-height:1.1}
+.date b{display:block;font-size:26px}.date small{font-size:12px;font-weight:600}
+.left{font-size:13px;color:var(--mute)}.left.due{color:var(--red);font-weight:600}
+.warn{color:var(--amber);font-size:13px;font-weight:600}
+.cal{display:flex;flex-direction:column;gap:6px}
+.cal button,.gcal{min-height:36px;font-size:13px;white-space:nowrap}
+.gcal{display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:10px;border:1px solid var(--delft);background:var(--delft-soft);color:var(--delft);font-weight:600;text-decoration:none}
+.gcal:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:520px){.dl li{grid-template-columns:72px minmax(0,1fr)}.dl li .cal{grid-column:2;flex-direction:row;flex-wrap:wrap}}
+.acts{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.acts span{color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 0;border-bottom:1px solid var(--line)}td:first-child::first-letter{text-transform:uppercase}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.refs{display:flex;flex-wrap:wrap;gap:8px}
+.refs button{min-height:34px;font:500 14px ui-monospace,Menlo,monospace}
+.gl{margin:0;display:grid;gap:2px}.gl dt:not(:first-child){margin-top:12px}
+.gl dt{font-weight:700;color:var(--delft)}.gl dt span{color:var(--ink);font-weight:500}
+.gl dd{margin:2px 0 0;color:var(--mute)}
+.check{border-left:4px solid var(--green)}.check.caught{border-left-color:var(--accent)}
+.check ul{margin:8px 0 0;padding-left:1.2em}
+details{font-size:14px;color:var(--mute)}
+details pre{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:12px;color:var(--ink);font-size:13px;max-height:340px;overflow:auto}
+.foot{font-size:13px;color:var(--mute)}
+</style>
+    <div id="result" class="slip hide">
+      <div id="verdict" class="verdict"><div class="big" id="vBig"></div><div class="who" id="vWho"></div></div>
+      <div class="card"><div class="row" style="justify-content:space-between"><h3>In plain English</h3><button id="copyBtn" type="button" style="min-height:32px;font-size:13px">Copy</button></div><p class="summary" id="sum"></p><p class="foot" id="cons"></p></div>
+      <div class="card" id="dlCard"><h3>Deadlines</h3><ul class="dl" id="dl"></ul><p class="small" id="icsMsg"></p></div>
+      <div class="card" id="actCard"><h3>What to do</h3><ol class="acts" id="acts"></ol></div>
+      <div class="card" id="amtCard"><h3>Amounts</h3><table><tbody id="amts"></tbody></table></div>
+      <div class="card" id="refCard"><h3>Reference numbers · check against the letter before you use one</h3><div class="refs" id="refs"></div></div>
+      <div class="card" id="glCard"><h3>Dutch terms in this letter</h3><dl class="gl" id="gl"></dl></div>
+      <div class="card check" id="check"><h3>Checked against the letter</h3><div id="checkBody"></div></div>
+      <details class="card"><summary>Text read from the photo, models and cost</summary><p id="meta"></p><pre id="ocr"></pre></details>
+      <p class="foot">This is an automatic explanation, not legal or tax advice. When in doubt, contact the sender using the details printed on the letter.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const PRICES = {"zai-org/GLM-5.3-Flash":[0.15,0.50],"google/gemma-3-27b-it":[0.10,0.30],"openai/gpt-oss-120b":[0.15,0.60],"Qwen/Qwen3-30B-A3B-Instruct-2507":[0.10,0.30],"deepseek-ai/DeepSeek-V4.1-Flash-1017":[0.30,1.20]};
+const TYPE = {tax_assessment:"Tax assessment",tax_return_request:"Request to file a tax return",fine:"Fine",payment_reminder:"Payment reminder",invoice:"Invoice",benefit_decision:"Benefit decision",appointment:"Appointment",information:"Information",contract_change:"Contract change",other:"Letter"};
+const FIELD = {"amount":"Amount","deadline":"Deadline","action.how":"Payment or contact method","glossary":"Glossary term","reference":"Reference number"};
+const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
+let desktop = null, home = "", busy = false, last = null;
+
+function show(id, on = true) { $(id).classList.toggle("hide", !on); }
+function status(t) { $("status").textContent = t; }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function expand(p) { p = (p || "").trim(); return p.startsWith("~/") ? home + p.slice(1) : p; }
+function project() { return expand(store.get("ld.project", "~/Downloads/Projects/dutch-letter-decoder")); }
+function python() { const p = store.get("ld.python", ""); return p ? expand(p) : project() + "/.venv/bin/python"; }
+function localDate(iso) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); }
+function today() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function daysLeft(iso) { return Math.round((localDate(iso) - today()) / 864e5); }
+function eur(v) { return new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: v % 1 ? 4 : 2 }).format(v); }
+
+/* ---------- dock icon ---------- */
+function drawIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  const grd = g.createLinearGradient(0, 0, 0, 256); grd.addColorStop(0, "#2a56c6"); grd.addColorStop(1, "#16306e");
+  g.fillStyle = grd; g.beginPath(); g.roundRect(16, 16, 224, 224, 52); g.fill();
+  g.fillStyle = "#fffdf8"; g.beginPath(); g.roundRect(52, 78, 152, 108, 14); g.fill();
+  g.strokeStyle = "#1d3f8f"; g.lineWidth = 10; g.lineJoin = "round"; g.beginPath(); g.moveTo(58, 86); g.lineTo(128, 138); g.lineTo(198, 86); g.stroke();
+  g.fillStyle = "#ff6a13"; g.beginPath(); g.arc(194, 80, 34, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#fff"; g.lineWidth = 11; g.lineCap = "round"; g.beginPath(); g.moveTo(179, 80); g.lineTo(190, 92); g.lineTo(210, 70); g.stroke();
+  return c.toDataURL("image/png");
+}
+
+/* ---------- setup ---------- */
+async function checkSetup() {
+  const list = $("checks"); list.textContent = "";
+  const add = (ok, text) => { const li = el("li", ok ? "ok" : "bad", text); list.append(li); return ok; };
+  if (!home) {
+    try { home = await desktop.os.homedir(); }
+    catch (e) { add(false, "Full access was not allowed (" + e.message + "). The app needs it to run the decoder on your Mac."); status("Access needed"); return false; }
+  }
+  const p = project(), py = python();
+  let ok = true;
+  try {
+    ok &= add(await desktop.fs.exists(p + "/src/decoder/cli.py"), "Decoder project found at " + p);
+    ok &= add(await desktop.fs.exists(py), "Python found at " + py);
+    ok &= add(await desktop.fs.exists(p + "/.env"), ".env file with your API key is present");
+    if (ok) {
+      const r = await desktop.childProcess.exec(`PYTHONPATH=src ${q(py)} -m decoder.cli --help`, { cwd: p, timeout: 30000 });
+      const fits = r.code === 0 && r.stdout.includes("--json") && r.stdout.includes("images [images");
+      ok &= add(fits, fits ? "Decoder runs and supports the app (multi-page, --json)" : "Decoder needs the latest cli.py and extract.py (multi-page support not found)");
+    }
+  } catch (e) { ok = add(false, "Could not check: " + e.message); }
+  status(ok ? "Ready" : "Setup needed");
+  return !!ok;
+}
+
+/* ---------- decoding ---------- */
+async function toJpeg(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const scale = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return { dataUrl: c.toDataURL("image/jpeg", 0.92), mp: (img.naturalWidth * img.naturalHeight) / 1e6 };
+  } catch { throw new Error("This image format can't be opened here. Use a JPG or PNG (on iPhone: share the photo as JPG, or take a screenshot)."); }
+  finally { URL.revokeObjectURL(url); }
+}
+
+const HINTS = [
+  [/AuthenticationError|401/, "Your Nebius API key was rejected. Check NEBIUS_API_KEY in the project's .env file."],
+  [/NotFoundError|404/, "A model name in .env doesn't exist on Nebius. Check OCR_MODEL and EXTRACT_MODEL."],
+  [/RateLimit|429/, "Nebius is rate-limiting you. Wait a minute and try again."],
+  [/APIConnectionError|ConnectError|timed out|Timeout/i, "Couldn't reach Nebius. Check your internet connection."],
+  [/empty answer|finish_reason=length|json_invalid|EOF while parsing/, "The AI's answer was cut off. Try again, or raise MAX_OUTPUT_TOKENS in .env."],
+  [/No module named|ModuleNotFoundError/, "Python packages are missing. In the project folder run: pip install -r requirements.txt"],
+  [/ENOENT|No such file/, "The decoder project or Python wasn't found. Open Setup and check the paths."],
+];
+function hint(text) { const h = HINTS.find(([re]) => re.test(text)); return h ? h[1] : null; }
+
+function showLowRes() {
+  const box = $("lowres"); box.textContent = "";
+  const low = pages.map((p, i) => [i + 1, p.mp]).filter(([, mp]) => mp < 4);
+  if (!low.length) { show("lowres", false); return; }
+  const which = pages.length === 1 ? `Low-resolution photo (${low[0][1].toFixed(1)} MP). ` : `Low resolution on page ${low.map(([n, mp]) => `${n} (${mp.toFixed(1)} MP)`).join(", ")}. `;
+  box.append(el("strong", null, which), el("span", null, "Small print such as dates and reference numbers can be misread. Compressed copies (WhatsApp, re-shared images) lose detail: use the original from your camera if you can, and double-check every date against the letter."));
+  show("lowres");
+}
+
+/* ---------- pages tray ---------- */
+const MAX_PAGES = 8;
+let pages = [], sel = 0, decoded = false;
+async function addFiles(files) {
+  const imgs = [...files].filter((f) => f.type.startsWith("image/") || /\.(heic|jpe?g|png|webp)$/i.test(f.name));
+  if (!imgs.length || busy) return;
+  if (decoded) resetLetter();
+  show("err", false);
+  for (const f of imgs) {
+    if (pages.length >= MAX_PAGES) { showError(`A letter can have at most ${MAX_PAGES} pages.`); break; }
+    try { const j = await toJpeg(f); pages.push({ ...j, name: f.name }); sel = pages.length - 1; }
+    catch (e) { showError(e.message); }
+  }
+  drawPages();
+}
+function drawPages() {
+  const has = pages.length > 0;
+  show("drop", !has); show("photoWrap", has); show("thumbs", has); show("go", has && !decoded && !busy);
+  show("empty", !has || (!decoded && !busy));
+  if (!has) { show("lowres", false); $("thumbs").textContent = ""; return; }
+  sel = Math.min(sel, pages.length - 1);
+  $("photo").src = pages[sel].dataUrl; $("photo").alt = `Page ${sel + 1} of ${pages.length}`;
+  $("letterCol").classList.toggle("locked", busy || decoded);
+  $("goBtn").textContent = pages.length === 1 ? "Decode letter" : `Decode letter (${pages.length} pages)`;
+  $("goNote").textContent = pages.length === 1 ? "Has a back page? Add it first: deadlines and rights are often there." : "Pages are read in this order. Use the arrows to reorder.";
+  const ul = $("thumbs"); ul.textContent = "";
+  pages.forEach((p, i) => {
+    const li = el("li");
+    const t = el("button", "thumb" + (i === sel ? " sel" : "") + (p.mp < 4 ? " low" : "")); t.type = "button";
+    t.setAttribute("aria-label", `Show page ${i + 1}`); const im = el("img"); im.src = p.dataUrl; im.alt = ""; t.append(im, el("b", null, String(i + 1)));
+    t.onclick = () => { sel = i; drawPages(); };
+    const tools = el("div", "tools");
+    const mk = (txt, label, fn, off) => { const b = el("button", null, txt); b.type = "button"; b.setAttribute("aria-label", label); b.disabled = off; b.onclick = fn; return b; };
+    tools.append(
+      mk("←", `Move page ${i + 1} earlier`, () => { [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]]; sel = i - 1; drawPages(); }, i === 0),
+      mk("✕", `Remove page ${i + 1}`, () => { pages.splice(i, 1); sel = Math.max(0, i - 1); drawPages(); }, false),
+      mk("→", `Move page ${i + 1} later`, () => { [pages[i + 1], pages[i]] = [pages[i], pages[i + 1]]; sel = i + 1; drawPages(); }, i === pages.length - 1));
+    li.append(t, tools); ul.append(li);
+  });
+  if (!busy && !decoded && pages.length < MAX_PAGES) {
+    const li = el("li"); const add = el("button", "addp", "+ Add page"); add.type = "button"; add.onclick = pick; li.append(add); ul.append(li);
+  }
+  showLowRes();
+}
+function resetLetter() { pages = []; sel = 0; decoded = false; show("result", false); show("err", false); show("again", false); show("steps", false); drawPages(); status("Ready"); }
+function showError(msg, detail) {
+  const box = $("err"); box.textContent = ""; box.append(el("strong", null, "Couldn't decode this letter. "), el("span", null, msg));
+  if (detail) box.append(el("pre", null, detail)); show("err");
+}
+
+function setStep(stage) {
+  const order = ["ocr", "extract", "ground"]; const i = order.indexOf(stage);
+  document.querySelectorAll("#steps li[data-s]").forEach((li) => { const j = order.indexOf(li.dataset.s); li.className = j < i ? "done" : j === i ? "on" : ""; });
+}
+
+async function decode() {
+  if (busy || !desktop?.fs || !pages.length) return;
+  busy = true; show("result", false); show("err", false); show("again", false); drawPages(); show("empty", false);
+  const tmps = []; let timer = null;
+  try {
+    show("scan"); show("steps"); setStep("ocr");
+    $("stepOcr").textContent = pages.length === 1 ? "Reading the photo" : `Reading ${pages.length} pages`;
+    const t0 = Date.now(); timer = setInterval(() => { $("elapsed").textContent = Math.round((Date.now() - t0) / 1000) + " s"; }, 500);
+    status("Decoding…");
+    const dir = await desktop.os.tmpdir(), stamp = Date.now();
+    for (const [i, p] of pages.entries()) {
+      const t = `${dir}/letter-decoder-${stamp}-p${i + 1}.jpg`; tmps.push(t);
+      await desktop.fs.writeFile(t, p.dataUrl.split(",")[1], "base64");
+    }
+    const out = await run(tmps);
+    if (!out.ok) { const err = new Error(hint(out.error || "") || "The decoder failed."); err.detail = out.error; throw err; }
+    decoded = true;
+    render(out, (Date.now() - t0) / 1000);
+    status("Done");
+  } catch (e) {
+    showError(e.message.split("\n")[0], e.detail); show("steps", false); status("Error");
+  } finally {
+    clearInterval(timer); show("scan", false); busy = false; show("again"); drawPages();
+    for (const t of tmps) desktop.fs.rm(t).catch(() => {});
+  }
+}
+
+function run(imagePaths) {
+  return new Promise((resolve, reject) => {
+    const cmd = `PYTHONPATH=src ${q(python())} -m decoder.cli ${imagePaths.map(q).join(" ")} --json`;
+    const child = desktop.childProcess.spawn("/bin/sh", ["-c", cmd], { cwd: project() });
+    let stdout = "", stderr = "";
+    const kill = setTimeout(() => { child.kill(); reject(new Error("The decoder took longer than 4 minutes and was stopped.")); }, 240000);
+    child.stdout.on("data", (d) => { stdout += d; });
+    child.stderr.on("data", (d) => { stderr += d; const m = [...String(d).matchAll(/PROGRESS (\w+)/g)].pop(); if (m) setStep(m[1]); });
+    child.on("error", (e) => { clearTimeout(kill); reject(e); });
+    child.on("close", () => {
+      clearTimeout(kill);
+      const line = stdout.trim().split("\n").reverse().find((l) => l.startsWith("{"));
+      try { resolve(JSON.parse(line)); }
+      catch { const detail = (stderr.replace(/PROGRESS \w+\n?/g, "").trim() || stdout).slice(-1500); const err = new Error(hint(detail) || "The decoder didn't return a result. Open Setup and run the check."); err.detail = detail; reject(err); }
+    });
+  });
+}
+
+/* ---------- rendering (all model text via textContent) ---------- */
+function render(out, secs) {
+  last = out; const a = out.analysis;
+  show("steps", false); show("result");
+  const first = a.deadlines.find((d) => daysLeft(d.date) >= 0) || a.deadlines[0];
+  // Colour follows the real deadline, not the model's label: red = 14 days or less (or overdue), orange = later.
+  let urg = a.urgency;
+  if (urg !== "green" && first) urg = daysLeft(first.date) <= 14 ? "red" : "orange";
+  const v = $("verdict"); v.className = "verdict " + urg;
+  let big = urg === "green" ? "No action needed" : "Action needed";
+  if (urg !== "green" && first) { const n = daysLeft(first.date); big = n < 0 ? "Overdue since " + localDate(first.date).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : n === 0 ? "Act today" : `Act within ${n} day${n === 1 ? "" : "s"}`; }
+  $("vBig").textContent = big;
+  const who = $("vWho"); who.textContent = a.sender + " "; who.append(el("span", null, "· " + (TYPE[a.letter_type] || "Letter")));
+  $("sum").textContent = a.summary_en;
+  $("cons").textContent = a.consequence_if_ignored ? "If you ignore it: " + a.consequence_if_ignored : "";
+
+  const dl = $("dl"); dl.textContent = ""; $("icsMsg").textContent = "";
+  a.deadlines.forEach((d, i) => {
+    const li = el("li"); const date = el("div", "date"); const dt = localDate(d.date);
+    date.append(el("small", null, dt.toLocaleDateString("en-GB", { weekday: "short" })), el("b", null, String(dt.getDate())), el("small", null, dt.toLocaleDateString("en-GB", { month: "short", year: "numeric" })));
+    const body = el("div"); const n = daysLeft(d.date);
+    body.append(el("div", null, d.what), el("div", "left" + (n <= 14 && n >= 0 ? " due" : ""), n < 0 ? `${-n} days ago` : n === 0 ? "Today" : `In ${n} day${n === 1 ? "" : "s"}`));
+    if (d.verified === false) body.append(el("div", "warn", "Check this date on the letter: it couldn't be confirmed automatically."));
+    const cal = el("div", "cal");
+    const g = el("a", "gcal", "Google Calendar"); g.href = googleCalUrl(d, a); g.target = "_blank"; g.rel = "noopener";
+    g.title = "Opens Google Calendar with this deadline filled in. Click Save there.";
+    g.addEventListener("click", () => { $("icsMsg").textContent = "Google Calendar opened in your browser. Check the details and click Save."; });
+    const b = el("button", null, "Apple Calendar"); b.type = "button"; b.onclick = () => addToCalendar(d, a, b);
+    cal.append(g, b); li.append(date, body, cal); dl.append(li);
+  });
+  show("dlCard", a.deadlines.length > 0);
+
+  const acts = $("acts"); acts.textContent = "";
+  a.actions.forEach((x) => { const li = el("li", null, x.step); if (x.how) li.append(el("span", null, " — " + x.how)); acts.append(li); });
+  show("actCard", a.actions.length > 0);
+
+  const amts = $("amts"); amts.textContent = "";
+  a.amounts.forEach((x) => { const tr = el("tr"); tr.append(el("td", null, x.meaning), el("td", "n", x.currency === "EUR" ? eur(x.value) : x.value + " " + x.currency)); amts.append(tr); });
+  show("amtCard", a.amounts.length > 0);
+
+  const refs = $("refs"); refs.textContent = "";
+  a.reference_numbers.forEach((r) => { const b = el("button", null, r); b.type = "button"; b.onclick = () => navigator.clipboard.writeText(r).then(() => { b.textContent = "Copied ✓"; setTimeout(() => (b.textContent = r), 1200); }, () => {}); refs.append(b); });
+  show("refCard", a.reference_numbers.length > 0);
+
+  const gl = $("gl"); gl.textContent = "";
+  a.glossary.forEach((g) => { const dt = el("dt", null, g.dutch + " "); dt.append(el("span", null, "= " + g.english)); gl.append(dt, el("dd", null, g.explanation)); });
+  show("glCard", a.glossary.length > 0);
+
+  const ck = $("check"), cb = $("checkBody"); cb.textContent = "";
+  const major = out.flags.filter((f) => f.severity !== "low");
+  ck.classList.toggle("caught", major.length > 0);
+  if (!out.flags.length) cb.append(el("p", null, "Every date, amount, method and term above was found in the letter itself."));
+  else {
+    cb.append(el("p", null, major.length ? `The AI added ${major.length} detail${major.length > 1 ? "s" : ""} that ${major.length > 1 ? "are" : "is"} not in the letter. ${major.length > 1 ? "They were" : "It was"} removed or corrected:` : "Everything important was found in the letter. Minor notes:"));
+    const ul = el("ul"); out.flags.forEach((f) => ul.append(el("li", null, `${FIELD[f.field] || f.field} “${f.value}”: ${f.action} (${f.reason}).`))); cb.append(ul);
+  }
+
+  const m = out.metrics; let usd = 0;
+  for (const [k, model] of [["ocr", out.models?.ocr], ["extract", out.models?.extract]]) { const p = PRICES[model]; const u = m[k]?.usage || {}; if (p) usd += ((u.prompt_tokens || 0) * p[0] + (u.completion_tokens || 0) * p[1]) / 1e6; }
+  $("meta").textContent = `${out.pages > 1 ? out.pages + " pages · " : ""}Photo: ${out.models?.ocr || "?"} · Text: ${out.models?.extract || "?"} · ${secs.toFixed(1)} s · about $${usd.toFixed(4)} for this letter`;
+  $("ocr").textContent = out.ocr_text;
+}
+
+function ymd(dt) { return `${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, "0")}${String(dt.getDate()).padStart(2, "0")}`; }
+function eventText(d, a) {
+  return {
+    title: d.what + " (" + a.sender + ")",
+    details: a.summary_en + "\n\nFrom the letter: " + d.source_text + (a.reference_numbers.length ? "\nReference: " + a.reference_numbers.join(", ") : "") + "\n\nAdded by Letter Decoder. Check the date on the letter itself.",
+  };
+}
+function googleCalUrl(d, a) {
+  const start = localDate(d.date), end = new Date(start.getTime() + 864e5); // all-day: end date is exclusive
+  const t = eventText(d, a);
+  const qs = new URLSearchParams({ action: "TEMPLATE", text: t.title, dates: `${ymd(start)}/${ymd(end)}`, details: t.details });
+  return "https://calendar.google.com/calendar/render?" + qs.toString();
+}
+
+function icsEscape(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+async function addToCalendar(d, a, btn) {
+  const start = d.date.replace(/-/g, ""); const end = new Date(localDate(d.date).getTime() + 864e5);
+  const endS = `${end.getFullYear()}${String(end.getMonth() + 1).padStart(2, "0")}${String(end.getDate()).padStart(2, "0")}`;
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Letter Decoder//EN", "BEGIN:VEVENT", `UID:${Date.now()}-${start}@letter-decoder`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${endS}`, `SUMMARY:${icsEscape(d.what + " (" + a.sender + ")")}`,
+    `DESCRIPTION:${icsEscape(a.summary_en + "\n\nFrom the letter: " + d.source_text + (a.reference_numbers.length ? "\nReference: " + a.reference_numbers.join(", ") : ""))}`,
+    "BEGIN:VALARM", "TRIGGER:-P3D", "ACTION:DISPLAY", "DESCRIPTION:Deadline in 3 days", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  try {
+    const dir = home + "/Downloads/Letter Decoder"; await desktop.fs.mkdir(dir, { recursive: true });
+    const path = `${dir}/deadline-${d.date}-${a.sender.replace(/[^\w]+/g, "-").slice(0, 40)}.ics`;
+    await desktop.fs.writeFile(path, ics, "utf8"); await desktop.shell.openPath(path);
+    btn.textContent = "Opened ✓"; $("icsMsg").textContent = "Apple Calendar asks you to confirm. A reminder is set 3 days before. A copy is in Downloads › Letter Decoder.";
+  } catch (e) { $("icsMsg").textContent = "Couldn't create the calendar file: " + e.message; }
+}
+
+/* ---------- wiring ---------- */
+function pick() { if (!busy) $("file").click(); }
+$("drop").onclick = pick;
+$("drop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+$("file").onchange = (e) => { const fs = [...e.target.files]; e.target.value = ""; addFiles(fs); };
+const col = $("letterCol");
+col.addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("over"); col.classList.add("over"); });
+col.addEventListener("dragleave", (e) => { if (!col.contains(e.relatedTarget)) { $("drop").classList.remove("over"); col.classList.remove("over"); } });
+col.addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("over"); col.classList.remove("over"); addFiles(e.dataTransfer.files); });
+document.addEventListener("paste", (e) => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) addFiles(fs); });
+document.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && pages.length && !decoded) { e.preventDefault(); decode(); } });
+$("goBtn").onclick = () => decode();
+$("newBtn").onclick = () => resetLetter();
+$("copyBtn").onclick = () => { if (!last) return; const a = last.analysis; const lines = [a.sender + " — " + (TYPE[a.letter_type] || "Letter"), "", a.summary_en, "", ...a.deadlines.map((d) => `• ${d.date}: ${d.what}`), ...a.actions.map((x) => `• ${x.step}${x.how ? " (" + x.how + ")" : ""}`)];
+  navigator.clipboard.writeText(lines.join("\n")).then(() => { $("copyBtn").textContent = "Copied ✓"; setTimeout(() => ($("copyBtn").textContent = "Copy"), 1200); }, () => {}); };
+$("settingsBtn").onclick = () => { const open = $("settings").classList.contains("hide"); show("settings", open); $("settingsBtn").setAttribute("aria-expanded", String(open)); };
+$("checkBtn").onclick = async () => {
+  store.set("ld.project", $("projIn").value.trim() || "~/Downloads/Projects/dutch-letter-decoder"); store.set("ld.python", $("pyIn").value.trim());
+  if (await checkSetup()) setTimeout(() => { show("settings", false); $("settingsBtn").setAttribute("aria-expanded", "false"); }, 1500); // all good: get out of the way
+};
+
+async function init() {
+  desktop = await claude.use("desktop");
+  if (!desktop?.fs) {
+    show("gate"); status("");
+    const state = await desktop?.install?.state?.().catch(() => "unavailable");
+    const b = $("installBtn");
+    if (state === "available" || (state === "installed" && desktop.install.open)) {
+      b.textContent = state === "installed" ? "Open app" : "Install as app"; show("installBtn");
+      b.onclick = () => desktop.install[state === "installed" ? "open" : "request"]().catch(console.error);
+    } else $("gateMsg").textContent = "Open this page in the Claude desktop app on your Mac, then choose Install as app.";
+    return;
+  }
+  desktop.app.dock.setIcon(drawIcon()).catch(() => {});
+  desktop.window.setOptions({ titleBarStyle: "hiddenInset", dragHeight: 52, width: 1180, height: 820, minWidth: 380, minHeight: 520 }).catch(() => {});
+  desktop.Menu.setApplicationMenu([{ label: "File", submenu: [{ label: "Add Pages…", accelerator: "CmdOrCtrl+O", click: pick }, { label: "Decode Letter", accelerator: "CmdOrCtrl+Return", click: () => decode() }] }, { role: "editMenu" }, { role: "windowMenu" }]).catch(() => {});
+  show("app");
+  $("projIn").value = store.get("ld.project", "~/Downloads/Projects/dutch-letter-decoder"); $("pyIn").value = store.get("ld.python", "");
+  const perm = await desktop.permissions.state("full-access").catch(() => "unavailable");
+  if (perm !== "granted") { status("Click Setup › Save and check to allow access"); show("settings"); return; }
+  home = await desktop.os.homedir();
+  if (!(await checkSetup())) show("settings");
+}
+
+const waitForClaude = () => (window.claude?.use ? Promise.resolve() : new Promise((r) => { let n = 0; const t = setInterval(() => { if (window.claude?.use || ++n > 100) { clearInterval(t); r(); } }, 100); }));
+waitForClaude().then(() => (window.claude?.use ? init() : (show("gate"), ($("gateMsg").textContent = "Open this page in the Claude desktop app on your Mac, then choose Install as app.")))).catch((e) => { show("gate"); $("gateMsg").textContent = "Couldn't start: " + e.message; });
+}
+</script>
+</body>
+</html>

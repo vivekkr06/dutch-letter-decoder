@@ -1,0 +1,53 @@
+{
+  "sender": "Gemeente Voorbeeldstad",
+  "letter_type": "tax_assessment",
+  "urgency": "orange",
+  "deadlines": [
+    {
+      "date": "2027-01-09",
+      "what": "Last day to file an objection (bezwaar)"
+    },
+    {
+      "date": "2027-01-15",
+      "what": "Sign up for direct debit in installments"
+    },
+    {
+      "date": "2027-01-31",
+      "what": "Pay the full amount"
+    }
+  ],
+  "amounts": [
+    {
+      "value": 973.84,
+      "meaning": "total to pay"
+    },
+    {
+      "value": 398.14,
+      "meaning": "property tax (OZB)"
+    },
+    {
+      "value": 361.2,
+      "meaning": "waste levy"
+    },
+    {
+      "value": 214.5,
+      "meaning": "sewage levy"
+    },
+    {
+      "value": 412000,
+      "meaning": "WOZ value"
+    }
+  ],
+  "reference_numbers": [
+    "2026.0487.1193",
+    "300451872"
+  ],
+  "glossary_should_include": [
+    "aanslag",
+    "WOZ-waarde",
+    "bezwaar",
+    "aanmaning",
+    "kwijtschelding"
+  ],
+  "notes": "Subjectnummer 300451872 is 9 digits, so redact() will mask it like a BSN. Known false positive worth noting in the eval."
+}

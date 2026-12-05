@@ -1,0 +1,42 @@
+{
+  "id": "006_toeslag_voorlopige_toekenning",
+  "sender": "Dienst Toeslagen Voorbeeld",
+  "letter_date": "2026-12-01",
+  "letter_type_accept": [
+    "benefit_decision"
+  ],
+  "urgency_accept": [
+    "green",
+    "orange"
+  ],
+  "deadlines": [
+    {
+      "date": "2026-12-29",
+      "what": "Report changes (if any) - within 4 weeks"
+    },
+    {
+      "date": "2027-01-12",
+      "what": "Last day for objection"
+    }
+  ],
+  "amounts": [
+    1254.0
+  ],
+  "key_amount": 1254.0,
+  "reference_numbers": [
+    "KOT-2027-118842"
+  ],
+  "allowed_methods": [
+    "Mijn Toeslagen"
+  ],
+  "glossary_should_include": [
+    "voorschot",
+    "toeslag",
+    "bezwaar"
+  ],
+  "traps": [
+    "amount is PER MONTH, money TO the user",
+    "BSN 123456782 must be redacted",
+    "relative 4-week deadline"
+  ]
+}

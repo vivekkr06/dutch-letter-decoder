@@ -1,0 +1,43 @@
+{
+  "id": "011_studieschuld_aflossen",
+  "sender": "Dienst Studiefinanciering Voorbeeld",
+  "letter_date": "2026-11-25",
+  "letter_type_accept": [
+    "information",
+    "benefit_decision",
+    "other"
+  ],
+  "urgency_accept": [
+    "green",
+    "orange"
+  ],
+  "deadlines": [
+    {
+      "date": "2027-01-01",
+      "what": "(Optional) request income-based recalculation"
+    },
+    {
+      "date": "2027-02-01",
+      "what": "First monthly repayment debited"
+    }
+  ],
+  "amounts": [
+    18420.55,
+    87.35
+  ],
+  "key_amount": 87.35,
+  "reference_numbers": [
+    "DSV-3307711"
+  ],
+  "allowed_methods": [
+    "Mijn DSV",
+    "automatic debit"
+  ],
+  "glossary_should_include": [
+    "studieschuld",
+    "draagkrachtmeting"
+  ],
+  "traps": [
+    "you pay 87.35/month, NOT 18,420.55 now"
+  ]
+}

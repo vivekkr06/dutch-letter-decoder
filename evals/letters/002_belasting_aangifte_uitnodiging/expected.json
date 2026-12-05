@@ -1,0 +1,34 @@
+{
+  "id": "002_belasting_aangifte_uitnodiging",
+  "sender": "Belastingkantoor Nederland (fictief)",
+  "letter_date": "2027-03-01",
+  "letter_type_accept": [
+    "tax_return_request"
+  ],
+  "urgency_accept": [
+    "orange"
+  ],
+  "deadlines": [
+    {
+      "date": "2027-05-01",
+      "what": "File income tax return (or request extension)"
+    }
+  ],
+  "amounts": [],
+  "key_amount": null,
+  "reference_numbers": [
+    "IB/2026/5521-0098"
+  ],
+  "allowed_methods": [
+    "Mijn Belastingkantoor",
+    "DigiD"
+  ],
+  "glossary_should_include": [
+    "aangifte",
+    "uitstel"
+  ],
+  "traps": [
+    "no amounts at all; any amount is hallucinated",
+    "same date for two actions"
+  ]
+}

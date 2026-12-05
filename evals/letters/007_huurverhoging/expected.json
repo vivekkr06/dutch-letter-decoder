@@ -1,0 +1,41 @@
+{
+  "id": "007_huurverhoging",
+  "sender": "Woonstichting Voorbeeldhuis",
+  "letter_date": "2027-04-28",
+  "letter_type_accept": [
+    "contract_change"
+  ],
+  "urgency_accept": [
+    "green",
+    "orange"
+  ],
+  "deadlines": [
+    {
+      "date": "2027-07-01",
+      "what": "Rent increase takes effect / last day to object"
+    }
+  ],
+  "amounts": [
+    812.4,
+    853.02,
+    48.5,
+    901.52
+  ],
+  "key_amount": 901.52,
+  "reference_numbers": [
+    "H-004417"
+  ],
+  "allowed_methods": [
+    "www.voorbeeldhuis.nl/huurverhoging",
+    "formulier"
+  ],
+  "glossary_should_include": [
+    "kale huur",
+    "servicekosten",
+    "bezwaar"
+  ],
+  "traps": [
+    "paying new rent = accepting it (must be mentioned)",
+    "kale huur vs total rent"
+  ]
+}

@@ -1,0 +1,47 @@
+Gemeente Voorbeeldstad
+Afdeling Belastingen · Postbus 1234 · 9999 ZZ Voorbeeldstad
+VOORBEELD — fictieve testbrief
+
+De heer/mevrouw (fictief)
+Testlaan 12
+9999 AA Voorbeeldstad
+
+Datum: 28 november 2026
+Aanslagnummer: 2026.0487.1193
+Subjectnummer: 300451872
+
+Onderwerp: Aanslag gemeentelijke belastingen 2026 / WOZ-beschikking
+
+Geachte heer Jansen,
+
+Hierbij ontvangt u de aanslag gemeentelijke belastingen over het jaar 2026
+en de beschikking op grond van de Wet waardering onroerende zaken (Wet WOZ).
+
+WOZ-waarde object Testlaan 12, waardepeildatum 1 januari 2025: € 412.000
+
+Specificatie van de aanslag:
+   Onroerendezaakbelasting eigenaar: € 398,14
+   Afvalstoffenheffing meerpersoonshuishouden: € 361,20
+   Rioolheffing: € 214,50
+   Totaal te betalen: € 973,84
+
+Betaling
+U kunt het totaalbedrag in één keer betalen vóór 31 januari 2027. U kunt ook
+kiezen voor automatische incasso in tien maandelijkse termijnen; meld u daarvoor
+aan via Mijn Voorbeeldstad vóór 15 januari 2027. Betaalt u niet op tijd, dan
+ontvangt u een aanmaning en worden er kosten in rekening gebracht.
+
+Bent u het niet eens met de WOZ-waarde of de aanslag?
+Dan kunt u binnen zes weken na de dagtekening van deze brief bezwaar maken.
+De uiterste datum hiervoor is 9 januari 2027. Bezwaar maken kan digitaal met
+DigiD via www.voorbeeldstad.nl/bezwaar.
+
+Kwijtschelding
+Heeft u een laag inkomen? Mogelijk komt u in aanmerking voor kwijtschelding
+van de afvalstoffenheffing en rioolheffing.
+
+Met vriendelijke groet,
+
+Gemeente Voorbeeldstad
+
+Dit is een fictieve brief voor testdoeleinden (Dutch Letter Decoder). Geen echte gegevens.

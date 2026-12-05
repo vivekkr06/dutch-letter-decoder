@@ -1,0 +1,45 @@
+{
+  "id": "005_zorgverzekeraar_eigen_risico",
+  "sender": "Zorgverzekeraar Zekerheid (fictief)",
+  "letter_date": "2026-12-02",
+  "letter_type_accept": [
+    "invoice"
+  ],
+  "urgency_accept": [
+    "green"
+  ],
+  "deadlines": [
+    {
+      "date": "2026-12-20",
+      "what": "(Optional) request payment plan"
+    },
+    {
+      "date": "2026-12-28",
+      "what": "Automatic debit of 142.60 (no action)"
+    }
+  ],
+  "amounts": [
+    385.0,
+    242.4,
+    142.6
+  ],
+  "key_amount": 142.6,
+  "reference_numbers": [
+    "88-5521-07",
+    "ER-2026-0099812"
+  ],
+  "allowed_methods": [
+    "automatic debit / machtiging",
+    "app",
+    "www.zekerheid-voorbeeld.nl/betalen"
+  ],
+  "glossary_should_include": [
+    "eigen risico",
+    "machtiging",
+    "betalingsregeling"
+  ],
+  "traps": [
+    "NO action required -> green",
+    "amount to pay is 142.60 not 385.00"
+  ]
+}

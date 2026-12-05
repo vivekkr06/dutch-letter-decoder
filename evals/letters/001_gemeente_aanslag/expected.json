@@ -1,0 +1,55 @@
+{
+  "id": "001_gemeente_aanslag",
+  "sender": "Gemeente Voorbeeldstad",
+  "letter_date": "2026-11-28",
+  "letter_type_accept": [
+    "tax_assessment"
+  ],
+  "urgency_accept": [
+    "orange"
+  ],
+  "deadlines": [
+    {
+      "date": "2027-01-09",
+      "what": "Last day to file an objection (bezwaar)"
+    },
+    {
+      "date": "2027-01-15",
+      "what": "Sign up for direct debit in installments"
+    },
+    {
+      "date": "2027-01-31",
+      "what": "Pay the full amount"
+    }
+  ],
+  "amounts": [
+    973.84,
+    398.14,
+    361.2,
+    214.5,
+    412000
+  ],
+  "key_amount": 973.84,
+  "reference_numbers": [
+    "2026.0487.1193",
+    "300451872"
+  ],
+  "allowed_methods": [
+    "Mijn Voorbeeldstad",
+    "DigiD",
+    "automatische incasso",
+    "www.voorbeeldstad.nl/bezwaar"
+  ],
+  "glossary_should_include": [
+    "aanslag",
+    "WOZ",
+    "bezwaar",
+    "aanmaning",
+    "kwijtschelding"
+  ],
+  "traps": [
+    "three different deadlines",
+    "'bezwaar' must be 'objection'",
+    "no bank transfer mentioned"
+  ]
+}

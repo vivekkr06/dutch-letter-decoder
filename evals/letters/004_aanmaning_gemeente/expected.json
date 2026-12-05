@@ -1,0 +1,40 @@
+{
+  "id": "004_aanmaning_gemeente",
+  "sender": "Gemeente Voorbeeldstad",
+  "letter_date": "2026-12-03",
+  "letter_type_accept": [
+    "payment_reminder"
+  ],
+  "urgency_accept": [
+    "red"
+  ],
+  "deadlines": [
+    {
+      "date": "2026-12-17",
+      "what": "Pay the overdue amount plus reminder costs"
+    }
+  ],
+  "amounts": [
+    486.92,
+    8.3,
+    495.22
+  ],
+  "key_amount": 495.22,
+  "reference_numbers": [
+    "2026.0311.4420"
+  ],
+  "allowed_methods": [
+    "14 0999",
+    "betalingsregeling"
+  ],
+  "glossary_should_include": [
+    "aanmaning",
+    "dwangbevel",
+    "beslag"
+  ],
+  "traps": [
+    "deadline is RELATIVE (14 days after dagtekening) - must compute 2026-12-17",
+    "blurrier, darker photo",
+    "overdue -> red"
+  ]
+}

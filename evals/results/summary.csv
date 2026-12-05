@@ -1,0 +1,9 @@
+ocr_model,extract_model,letters,overall,overall_min_run,overall_max_run,failed,retries,valid_json,type_ok,urgency_ok,deadline_f1,deadline_f1_after_guard,key_amount_ok,no_wrong_amounts,glossary_recall,no_legal_term_error,letters_with_invented_details,minor_glossary_flags,usd_per_letter,p50_latency_s
+zai-org/GLM-5.3-Flash,deepseek-ai/DeepSeek-V4.1-Flash-1017,39,0.992,0.987,0.997,0,4,1.0,1.0,1.0,0.966,0.966,1.0,0.974,0.995,1.0,0,1,0.005251,35.36
+google/gemma-3-27b-it,deepseek-ai/DeepSeek-V4.1-Flash-1017,39,0.98,0.966,0.987,0,6,1.0,1.0,1.0,0.944,0.944,1.0,1.0,1.0,1.0,4,3,0.004834,40.32
+zai-org/GLM-5.3-Flash,openai/gpt-oss-120b,39,0.967,0.963,0.969,0,0,1.0,1.0,0.923,0.974,0.974,1.0,1.0,0.836,1.0,0,5,0.00178,9.21
+google/gemma-3-27b-it,openai/gpt-oss-120b,39,0.955,0.953,0.956,0,0,1.0,1.0,0.923,0.966,0.966,1.0,1.0,0.827,1.0,3,4,0.001126,12.72
+google/gemma-3-27b-it,Qwen/Qwen3-30B-A3B-Instruct-2507,39,0.894,0.885,0.909,0,0,1.0,0.897,0.821,0.944,0.983,1.0,1.0,0.773,1.0,11,3,0.000472,20.35
+zai-org/GLM-5.3-Flash,Qwen/Qwen3-30B-A3B-Instruct-2507,39,0.888,0.876,0.895,0,0,1.0,0.872,0.846,0.885,0.974,1.0,1.0,0.782,1.0,11,0,0.001139,18.22
+zai-org/GLM-5.3-Flash,nvidia/Nemotron-3_5-Lightning,39,0.394,0.147,0.597,23,16,0.41,0.385,0.385,0.389,0.389,0.41,0.41,0.353,0.41,0,1,0.001942,137.56
+google/gemma-3-27b-it,nvidia/Nemotron-3_5-Lightning,39,0.219,0.21,0.231,30,9,0.231,0.231,0.231,0.231,0.231,0.231,0.231,0.184,0.231,2,6,0.000734,139.04

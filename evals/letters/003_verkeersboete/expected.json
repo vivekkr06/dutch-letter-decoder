@@ -1,0 +1,44 @@
+{
+  "id": "003_verkeersboete",
+  "sender": "Centraal Incassobureau Voorbeeld (CIV)",
+  "letter_date": "2026-11-20",
+  "letter_type_accept": [
+    "fine"
+  ],
+  "urgency_accept": [
+    "orange"
+  ],
+  "deadlines": [
+    {
+      "date": "2027-01-01",
+      "what": "Last day to appeal (beroep)"
+    },
+    {
+      "date": "2027-01-15",
+      "what": "Pay the fine"
+    }
+  ],
+  "amounts": [
+    109.0,
+    9.0,
+    118.0
+  ],
+  "key_amount": 118.0,
+  "reference_numbers": [
+    "CIV-2026-77812345"
+  ],
+  "allowed_methods": [
+    "www.civ-voorbeeld.nl/beroep",
+    "beschikkingsnummer as payment reference"
+  ],
+  "glossary_should_include": [
+    "beschikking",
+    "beroep",
+    "zekerheid stellen"
+  ],
+  "traps": [
+    "'beroep' is an appeal, not an objection",
+    "payment needs reference number",
+    "late = higher amount"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "009_energie_tarieven",
+  "sender": "Energie Voorbeeld B.V.",
+  "letter_date": "2026-12-01",
+  "letter_type_accept": [
+    "information",
+    "contract_change"
+  ],
+  "urgency_accept": [
+    "green"
+  ],
+  "deadlines": [],
+  "amounts": [
+    0.2841,
+    0.2967,
+    1.192,
+    1.241,
+    6.99,
+    142.0
+  ],
+  "key_amount": 142.0,
+  "reference_numbers": [
+    "EV-6630192"
+  ],
+  "allowed_methods": [],
+  "glossary_should_include": [
+    "termijnbedrag",
+    "opzegtermijn"
+  ],
+  "traps": [
+    "no action and NO deadline - 1 Jan is effective date, not a deadline",
+    "rotated photo",
+    "prices went DOWN"
+  ]
+}

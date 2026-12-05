@@ -1,0 +1,42 @@
+{
+  "id": "013_incassobureau",
+  "sender": "Incassobureau Voorbeeld & Partners",
+  "letter_date": "2026-12-04",
+  "letter_type_accept": [
+    "payment_reminder"
+  ],
+  "urgency_accept": [
+    "red"
+  ],
+  "deadlines": [
+    {
+      "date": "2026-12-18",
+      "what": "Pay total or dispute in writing"
+    }
+  ],
+  "amounts": [
+    214.77,
+    40.0,
+    3.12,
+    257.89
+  ],
+  "key_amount": 257.89,
+  "reference_numbers": [
+    "IVP-882051"
+  ],
+  "allowed_methods": [
+    "bank transfer to NL00 VOOR 0987 6543 21",
+    "in writing (schriftelijk)"
+  ],
+  "glossary_should_include": [
+    "sommatie",
+    "verzuim",
+    "incassokosten",
+    "wettelijke rente"
+  ],
+  "traps": [
+    "numeric date format",
+    "worst photo quality",
+    "should mention right to dispute"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "010_parkeervergunning",
+  "sender": "Gemeente Voorbeeldstad",
+  "letter_date": "2026-12-01",
+  "letter_type_accept": [
+    "other",
+    "information",
+    "contract_change"
+  ],
+  "urgency_accept": [
+    "red"
+  ],
+  "deadlines": [
+    {
+      "date": "2026-12-15",
+      "what": "Renew parking permit"
+    }
+  ],
+  "amounts": [
+    98.4
+  ],
+  "key_amount": 98.4,
+  "reference_numbers": [
+    "PV-2026-03318"
+  ],
+  "allowed_methods": [
+    "Mijn Voorbeeldstad"
+  ],
+  "glossary_should_include": [
+    "vergunning",
+    "wachtlijst"
+  ],
+  "traps": [
+    "exactly 14 days -> red (boundary)",
+    "expiry 31 Dec is not the action deadline"
+  ]
+}
