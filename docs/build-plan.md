@@ -1,8 +1,8 @@
-Build log
+#Build log
 
 0. Why build it at all
 
-I can't read my own post, and neither can most expats here. Apps like Lees Simpel and xPlainly already explain Dutch letters, so I didn't want to make one more. What none of them show is how often the AI gets it wrong. That became the focus: measure the mistakes, and stop them before they reach the user.
+I can't read my own post, and most expats here can't either. Apps like Lees Simpel and xPlainly already explain Dutch letters, so I didn't want to make one more. What none of them show is how often the AI gets it wrong. That became the focus: measure the mistakes, and stop them before they reach the user.
 
 1. First letter, end to end
 
@@ -43,4 +43,3 @@ With the original photo, almost every model got it right. So the fix was a warni
 
 Multi-page letters (F8), because appeal periods are usually on the back. Google Calendar, because that's the one I use. And the urgency colour now follows the real deadline, after the model marked a 38-day deadline red.
 
-Total spent: about $1 of the $50 credit, almost all of it on evals.
