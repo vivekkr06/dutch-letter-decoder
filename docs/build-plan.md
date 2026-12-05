@@ -1,6 +1,6 @@
 # Build log
 
-How v1 came together. Feature numbers refer to the [PRD](PRD.md).
+How v1 came together.
 
 ## 0. Why build it at all
 I can't read my own post, and neither can most expats here. Apps like Lees Simpel and xPlainly already explain Dutch letters, so I didn't want to make one more. What none of them show is how often the AI gets it wrong. That became the focus: measure the mistakes, and stop them before they reach the user.
