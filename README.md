@@ -2,26 +2,29 @@
 
 **Photograph an official Dutch letter. Get back, in plain English: how urgent it is, what you have to do, by when, and what the Dutch words mean.**
 
-> 🎬 _Demo video: drag `letter_decoder_social.mp4` into this README on GitHub to embed it here._
+> 🎬 _Demo video: 
+
+https://github.com/user-attachments/assets/81dfd804-29ea-4c53-975a-1c9e85106068
+
 
 ## The problem
 
-I live in the Netherlands and my Dutch isn't strong. Letters from the Belastingdienst, the gemeente, insurers, landlords and debt collectors are formal, dense and time-sensitive. Google Translate gives you the words but not the meaning: *Is this a bill? A warning? Do I have to reply? By when?*
+I live in the Netherlands, and my Dutch isn't strong. Letters from the Belastingdienst, the gemeente, insurers, landlords and debt collectors are formal, dense and time-sensitive. Google Translate gives you the words but not the meaning: *Is this a bill? A warning? Do I have to reply? By when?*
 
 Every expat here has this problem. I had it too, so I treated it like any product problem:
-- **Who:** English-speaking residents who get 2–5 official letters a month.
-- **What they need:** is it urgent, what do I do, by when, and what happens if I don't.
-- **What "good" means:** never a wrong deadline, never an invented detail.
+- Who: Non native speakers who get 2–5 official letters a month.
+- What they need: is it urgent, what do I do, by when, and what happens if I don't.
+- What "good" means: never a wrong deadline, never an invented detail.
 
 ## What it does
 
 - 🔴🟠🟢 **Urgency at a glance:** "Act within 12 days", "No action needed", "Overdue".
-- 📅 **Exact deadlines**, including relative ones like *"binnen zes weken na dagtekening"*, calculated in code from the letter's own date, with one click to **Google Calendar** or Apple Calendar.
-- ✅ **What to do and how**, using only the methods the letter mentions.
-- 📖 **Dutch terms explained** (*aanmaning, dwangbevel, bezwaar, verzuimboete…*).
-- 📄 **Multi-page letters**: front and back together, because deadlines and your rights are often on the back.
-- 🛡️ **Checked against the letter**: every date, amount, payment method and reference number is verified against the text of the letter. Anything the AI added is removed or corrected, and shown to you.
-- ⚠️ **Low-resolution warning**: compressed photos (e.g. via WhatsApp) can turn 2025 into 2023, so the app warns you.
+- Exact deadlines, including relative ones like *"binnen zes weken na dagtekening"*, calculated in code from the letter's own date, with one click to **Google Calendar** or Apple Calendar.
+- ✅ What to do and how, using only the methods the letter mentions.
+- 📖 Dutch terms explained (*aanmaning, dwangbevel, bezwaar, verzuimboete…*).
+- 📄 Multi-page letters: front and back together, because deadlines and your rights are often on the back.
+- 🛡️ Checked against the letter: every date, amount, payment method and reference number is verified against the text of the letter. Anything the AI added is removed or corrected, and shown to you.
+- ⚠️ Low-resolution warning: compressed photos (e.g. via WhatsApp) can turn 2025 into 2023, so the app warns you.
 
 ## How it works
 
