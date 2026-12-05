@@ -2,7 +2,9 @@
 
 **Photograph an official Dutch letter. Get back, in plain English: how urgent it is, what you have to do, by when, and what the Dutch words mean.**
 
-> 🎬 _Demo video: https://github.com/user-attachments/assets/334f3515-3035-4a0d-ba21-a37da6986712
+> 🎬 _Demo video:
+
+https://github.com/user-attachments/assets/334f3515-3035-4a0d-ba21-a37da6986712
 
 ## The problem
 
